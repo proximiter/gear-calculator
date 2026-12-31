@@ -14,13 +14,13 @@
 <section><div class="top"><h2>Skrzynia biegów</h2><div class="flex"><button id="minus" aria-label="Usuń ostatni bieg">−</button><b id="count"></b><button id="plus" aria-label="Dodaj bieg">+</button></div></div>
 <div id="box"></div>
 <div class="row head"><span>Bieg</span><span style="text-align:center">Przełożenie</span><span>Prędkość</span><span>km/h</span></div>
-<div id="rows"><div class="row"><span>1</span><input disabled value="3.36"></div><div class="row"><span>2</span><input disabled value="2.133"></div><div class="row"><span>3</span><input disabled value="1.52"></div><div class="row"><span>4</span><input disabled value="1.156"></div><div class="row"><span>5</span><input disabled value="0.919"></div><div class="row"><span>6</span><input disabled value="0.756"></div></div>
+<div id="rows"></div>
 <div class="result"><div class="top"><b class="rpm" id="rpm"></b><button id="max">Do odcinki</button></div><input class="range" type="range" min="0" step="1" id="slider" aria-label="Obroty do obliczeń"><div class="top"><small>0</small><small id="end"></small></div></div>
 <p id="msg" role="status"></p></section></main>
 <footer>Prędkości teoretyczne bez poślizgu i ugięcia opony. Zapisane skrzynie i dyferencjały pozostają w tej przeglądarce na tym urządzeniu.</footer>
 <dialog id="modal"><form id="form"><h2 id="title"></h2><input id="name" maxlength="60" placeholder="Nazwa" required><div class="flex"><button type="button" id="cancel">Anuluj</button><button class="yellow" id="ok">Zapisz</button></div></form></dialog>
 <script>
-const $=id=>document.getElementById(id), key='proximiter.gears.v1', defaults={fd:'3.73',g:['3.36','2.133','1.52','1.156','0.919','0.756'],w:265,a:30,r:18,limit:6500}
+const $=id=>document.getElementById(id), key='proximiter.gears.v1', defaults={fd:'3.73',g:['5.24','2.92','1.82','1.27','1.00'],w:265,a:30,r:18,limit:6500}
 let db={box:[],diff:[]},data,action
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{}
 const num=v=>Number(String(v).trim().replace(',','.')),valid=v=>num(v)>0&&num(v)<=100&&/^\d*([.,]\d+)?$/.test(String(v).trim())
@@ -31,11 +31,11 @@ let el=$(k),box=k==='box',type=box?'skrzynię':'dyferencjał'
 el.className='preset';el.innerHTML='<select aria-label="Wybierz '+type+'"></select><button class="yellow">Zapisz</button><button title="Usuń wybrany zapis">Usuń</button>'
 let [sel,save,del]=el.children
 sel.add(new Option(box?'Własna skrzynia':'Własny dyfer',''))
-db[k].forEach((v,i)=>sel.add(new Option(v.name+' · '+(box?v.val.length+' b.':v.val),i)))
+if(box)sel.add(new Option("BMW E39 530d · 5B","bmw"));db[k].forEach((v,i)=>sel.add(new Option(v.name+' · '+(box?v.val.length+' b.':v.val),i)))
 sel.value=db[k].findIndex(x=>JSON.stringify(x.val)===JSON.stringify(box?data.g:data.fd)).toString()
-if(sel.selectedIndex<0)sel.value=''
-del.disabled=!sel.value
-sel.onchange=()=>{del.disabled=!sel.value;if(!sel.value)return;let v=db[k][sel.value].val;if(box){data.g=v.slice();render()}else{$('fd').value=v;data.fd=v}calc()}
+if(box&&JSON.stringify(data.g)===JSON.stringify(defaults.g))sel.value='bmw';if(sel.selectedIndex<0)sel.value=''
+del.disabled=!sel.value||sel.value==='bmw'
+sel.onchange=()=>{del.disabled=!sel.value||sel.value==='bmw';if(!sel.value)return;let v=sel.value==='bmw'?defaults.g:db[k][sel.value].val;if(box){data.g=v.slice();render()}else{$('fd').value=v;data.fd=v}calc()}
 save.onclick=()=>{if(!(box?data.g:[data.fd]).every(valid)){$('msg').textContent='Popraw przełożenia przed zapisem.';return}
 $('title').textContent='Zapisz '+type;$('name').hidden=false;$('name').required=true;$('name').value='';$('ok').textContent='Zapisz'
 action=()=>{let name=$('name').value.trim();if(!name||db[k].some(x=>x.name.toLowerCase()===name.toLowerCase())){$('name').setCustomValidity('Wpisz nową, unikalną nazwę');$('name').reportValidity();return false}
@@ -63,7 +63,7 @@ for(let id of ['fd','w','a','r','limit'])$(id).oninput=()=>{data[id]=$(id).value
 $('slider').oninput=calc;$('max').onclick=()=>{$('slider').value=$('slider').max;calc()}
 $('plus').onclick=()=>{data.g.push('');render();menus('box');calc();$('rows').lastChild.children[1].focus()}
 $('minus').onclick=()=>{data.g.pop();render();menus('box');calc()}
-$('reset').onclick=()=>init(defaults);init(db.last||defaults);$("warning").style.display="none"
+$('reset').onclick=()=>init(defaults);if(db.last&&JSON.stringify(db.last.g)===JSON.stringify(['3.36','2.133','1.52','1.156','0.919','0.756']))db.last.g=defaults.g.slice();init(db.last||defaults);$("warning").style.display="none"
 </script></html>
 
 
