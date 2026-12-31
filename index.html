@@ -9,7 +9,7 @@
 <div id="warning" style="background:#f3c80c;color:black;padding:12px;text-align:center">Jeśli widzisz ten komunikat, kalkulator nie uruchomił się. Pobierz plik HTML i otwórz go w przeglądarce obsługującej JavaScript. Podgląd załącznika może blokować obliczenia.</div><main><aside>
 <section><h2>Dyferencjał</h2><label>Przełożenie główne<input id="fd" value="3.73" inputmode="decimal"></label><div id="diff"></div></section>
 <section><h2>Opony</h2><div class="three"><label>Szer. (mm)<select id="w"><option>265</option></select></label><label>Profil (%)<select id="a"><option>30</option></select></label><label>Felga (″)<select id="r"><option>18</option></select></label></div><p id="wheel"></p></section>
-<section><h2>Odcinka</h2><label>Obroty silnika (obr./min)<input type="number" min="1000" max="30000" step="1" id="limit" value="6500"></label></section>
+<section><h2>Odcinka</h2><label>Obroty silnika (1000–10 000 obr./min)<input type="number" min="1000" max="10000" step="1" id="limit" value="6500"></label></section>
 </aside>
 <section><div class="top"><h2>Skrzynia biegów</h2><div class="flex"><button id="minus" aria-label="Usuń ostatni bieg">−</button><b id="count"></b><button id="plus" aria-label="Dodaj bieg">+</button></div></div>
 <div id="box"></div>
@@ -56,9 +56,9 @@ $('slider').disabled=!ok;$('slider').max=ok?lim:0;let rpm=+$('slider').value
 $('rpm').textContent=ok?rpm+' obr./min':'—';$('end').textContent=ok?'Odcinka '+lim:'—'
 let factor=diam*Math.PI*0.00006/num(data.fd),peak=lim*factor/Math.min(...data.g.filter(valid).map(num))
 Array.from($('rows').children).forEach((row,i)=>{let v=data.g[i],speed=rpm*factor/num(v),good=ok&&fd&&valid(v);row.children[1].setCustomValidity(valid(v)?'':'Podaj dodatnie przełożenie');row.querySelector('output').textContent=good?speed.toFixed(1).replace('.',','):'—';row.querySelector('i').style.width=(good?speed/peak*100:0)+'%'})
-$('msg').textContent=!ok?'Wpisz odcinkę od 1000 do 30 000 obr./min.':!fd||!data.g.every(valid)?'Wpisz dodatnie przełożenia do 100.':''
+$('msg').textContent=!ok?'Wpisz odcinkę od 1000 do 10 000 obr./min.':!fd||!data.g.every(valid)?'Wpisz dodatnie przełożenia do 100.':''
 if(!$('msg').textContent){db.last=data;persist()}}
-function init(v){data=JSON.parse(JSON.stringify(v));for(let id of ['fd','w','a','r','limit'])$(id).value=data[id];$('slider').max=data.limit;$('slider').value=data.limit;render();menus('box');menus('diff');calc()}
+function init(v){data=JSON.parse(JSON.stringify(v));if(+data.limit>10000)data.limit=10000;for(let id of ['fd','w','a','r','limit'])$(id).value=data[id];$('slider').max=data.limit;$('slider').value=data.limit;render();menus('box');menus('diff');calc()}
 for(let id of ['fd','w','a','r','limit'])$(id).oninput=()=>{data[id]=$(id).value;if(id==='fd')menus('diff');if(id==='limit'){$('slider').max=data.limit;$('slider').value=data.limit}calc()}
 $('slider').oninput=calc;$('max').onclick=()=>{$('slider').value=$('slider').max;calc()}
 $('plus').onclick=()=>{data.g.push('');render();menus('box');calc();$('rows').lastChild.children[1].focus()}
